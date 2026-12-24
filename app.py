@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
 import os
+import base64
 import asyncio
 import aiohttp
 from Crypto.Cipher import AES
@@ -110,13 +111,19 @@ def get_token_count(server_name):
     return len(tokens) if tokens else 0
 
 # ─────────────────────────────────────────
-# CRYPTO
+# CRYPTO (OB56)
 # ─────────────────────────────────────────
+MAIN_KEY = base64.b64decode('ND4hP0RNRio0VSs6VCQuNA==')
+MAIN_IV  = base64.b64decode('dHJ1MSplTiF0SUMuYn1qfg==')
+
+if len(MAIN_KEY) != 16 or len(MAIN_IV) != 16:
+    raise ValueError(
+        f"Invalid AES-128-CBC configuration: key={len(MAIN_KEY)}B, iv={len(MAIN_IV)}B"
+    )
+
 def encrypt_message(plaintext):
     try:
-        key    = b'Yg&tc%DEuh6%Zc^8'
-        iv     = b'6oyZDr22E3ychjM%'
-        cipher = AES.new(key, AES.MODE_CBC, iv)
+        cipher = AES.new(MAIN_KEY, AES.MODE_CBC, MAIN_IV)
         padded = pad(plaintext, AES.block_size)
         return binascii.hexlify(cipher.encrypt(padded)).decode('utf-8')
     except Exception as e:
@@ -167,7 +174,7 @@ def decode_protobuf(binary):
 # ─────────────────────────────────────────
 def get_url(server_name, endpoint):
     base = {
-        "IND": "https://client.ind.freefiremobile.com",
+        "IND": "https://clientbp.freefireind.in",
         "BR":  "https://client.us.freefiremobile.com",
         "US":  "https://client.us.freefiremobile.com",
         "SAC": "https://client.us.freefiremobile.com",
@@ -176,17 +183,17 @@ def get_url(server_name, endpoint):
     return f"{base.get(server_name, 'https://clientbp.ggblueshark.com')}/{endpoint}"
 
 # ─────────────────────────────────────────
-# HTTP HEADERS
+# HTTP HEADERS (OB56 / Unity 2022.3.47f1)
 # ─────────────────────────────────────────
 _HEADERS_BASE = {
     'Accept':          "*/*",
     'Accept-Encoding': "deflate, gzip",
     'Content-Type':    "application/x-www-form-urlencoded",
-    'ReleaseVersion':  "OB55",
-    'User-Agent':      "UnityPlayer/2018.4.12f1 (UnityWebRequest/1.0, libcurl/8.5.0-DEV)",
+    'ReleaseVersion':  "OB56",
+    'User-Agent':      "UnityPlayer/2022.3.47f1 (UnityWebRequest/1.0, libcurl/8.5.0-DEV)",
     'X-GA':            "v1 1",
-    'X-GA-SV':         "1789920295",
-    'X-Unity-Version': "2018.4.12f1",
+    'X-GA-SV':         "1798122281",
+    'X-Unity-Version': "2022.3.47f1",
     'Connection':      "Keep-Alive"
 }
 
